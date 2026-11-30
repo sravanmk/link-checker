@@ -5,7 +5,7 @@ Two servers are started on 127.0.0.1 with random ports:
 * the *site* serves ``tests/site/`` plus a couple of redirect routes;
 * the *external* server plays the role of third-party sites.
 
-Run ``python tests/fixture_server.py`` to serve it manually.
+Run ``python tests/fixture_server.py`` to serve it manually on ports 8000/8001.
 """
 
 from __future__ import annotations
@@ -86,9 +86,9 @@ class ExternalHandler(_Quiet):
 class FixtureServers:
     """Context manager that runs the site and the external server in threads."""
 
-    def __init__(self) -> None:
-        self.external = ThreadingHTTPServer(("127.0.0.1", 0), ExternalHandler)
-        self.site = ThreadingHTTPServer(("127.0.0.1", 0), SiteHandler)
+    def __init__(self, site_port: int = 0, external_port: int = 0) -> None:
+        self.external = ThreadingHTTPServer(("127.0.0.1", external_port), ExternalHandler)
+        self.site = ThreadingHTTPServer(("127.0.0.1", site_port), SiteHandler)
         for server in (self.external, self.site):
             server.requests = []
             server.daemon_threads = True
@@ -119,7 +119,7 @@ class FixtureServers:
 if __name__ == "__main__":  # pragma: no cover
     import time
 
-    with FixtureServers() as servers:
+    with FixtureServers(site_port=8000, external_port=8001) as servers:
         print(f"site:     {servers.site_url}/")
         print(f"external: {servers.external_url}/")
         try:
