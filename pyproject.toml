@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sitelinkcheck"
+version = "1.0.0"
+description = "Fast async CLI that crawls a website and reports broken links, redirect chains and images missing alt text."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "SravanMK" }]
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.25,<1"]
+keywords = ["link-checker", "broken-links", "crawler", "seo", "accessibility", "cli"]
+classifiers = [
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP :: Site Management :: Link Checking",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+linkcheck = "sitelinkcheck.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/sravanmk/link-checker"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sitelinkcheck"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
